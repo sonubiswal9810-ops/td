@@ -1,5 +1,5 @@
 
-name: Build Official TDLib for Android
+name: Build TDLib Android
 
 on:
   workflow_dispatch:
@@ -15,20 +15,16 @@ jobs:
       - name: Checkout TDLib
         uses: actions/checkout@v4
 
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Build Android TDLib
+        run: |
+          docker build \
+            --build-arg COMMIT_HASH=master \
+            --output tdlib \
+            ./example/android
 
-      - name: Build TDLib
-        uses: docker/build-push-action@v6
-        with:
-          context: ./example/android
-          push: false
-          build-args: |
-            COMMIT_HASH=master
-          outputs: type=local,dest=./output
-
-      - name: Upload Android library
+      - name: Upload build files
         uses: actions/upload-artifact@v4
         with:
-          name: tdlib-android
-          path: output/
+          name: tdlib-android-build
+          path: tdlib/
+          if-no-files-found: error
